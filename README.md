@@ -1,66 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SPIRUTWIN — Smart Monitoring & Digital Twin Spirulina
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi monitoring pintar dan Digital Twin untuk budidaya *Spirulina* berbasis Laravel, dikembangkan oleh **Tech Crusaders · Politeknik Negeri Sambas**.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Dashboard & Semua Kolam** — ringkasan status kesehatan seluruh kolam secara menyeluruh.
+- **Monitoring Real-time** — pemantauan parameter sensor (pH, suhu, cahaya, kekeruhan, TDS) secara langsung.
+- **Grafik & Analisis** — visualisasi tren historis parameter kualitas air.
+- **Prediksi Biomassa** — estimasi pertumbuhan biomassa *Spirulina*.
+- **Digital Twin** — simulasi visual kondisi kolam secara digital.
+- **Riwayat Data** — log dan filter data pembacaan sensor.
+- **Data Petani** — pengelolaan akun Telegram petani dan penugasan kolam yang dipantau.
+- **Bot Telegram** — notifikasi peringatan otomatis per parameter & cek status kolam interaktif via tombol inline.
+- **Pengaturan & Sensor Simulator** — konfigurasi sistem dan simulasi skenario sensor untuk pengujian alert.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Kebutuhan Sistem
 
-## Learning Laravel
+- **PHP** `^8.1`
+- **Composer**
+- **MySQL / MariaDB**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Panduan Deploy (Server / Hosting HTTPS)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **Clone repositori**
+   ```bash
+   git clone https://github.com/riskii111/Spirutwin-App.git
+   cd Spirutwin-App
+   ```
 
-## Laravel Sponsors
+2. **Install dependensi PHP**
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3. **Siapkan file `.env`**
+   ```bash
+   cp .env.example .env
+   ```
+   Sesuaikan isi `.env` pada server:
+   - `APP_ENV=production`
+   - `APP_DEBUG=false`
+   - `APP_URL=https://domain-anda.com`
+   - `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` sesuai database hosting
+   - `TELEGRAM_BOT_TOKEN=<token dari @BotFather>` *(opsional: `TELEGRAM_CHAT_ID` untuk fallback admin; **jangan pernah commit `.env` ke Git**)*
 
-### Premium Partners
+4. **Generate application key**
+   ```bash
+   php artisan key:generate
+   ```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+5. **Migrasi & seed database awal**
+   ```bash
+   php artisan migrate --seed
+   ```
 
-## Contributing
+6. **Daftarkan Webhook & Menu Bot Telegram** *(domain deploy wajib menggunakan **HTTPS**)*
+   ```bash
+   php artisan telegram:set-webhook https://domain-anda.com
+   php artisan telegram:set-commands
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+7. **Pasang Cron Job untuk pengingat alert otomatis**
+   Agar pengingat ulang tiap 5 menit (`telegram:check-alerts` yang dijadwalkan setiap menit) berjalan otomatis di server, tambahkan cron job berikut:
+   ```cron
+   * * * * * cd /path/ke/Spirutwin-App && php artisan schedule:run >> /dev/null 2>&1
+   ```
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Panduan Menjalankan di Lokal (XAMPP + Ngrok)
 
-## Security Vulnerabilities
+1. Nyalakan **MySQL** dari XAMPP dan buat database (misalnya `spirutwin_new`).
+2. Jalankan instalasi & setup awal di folder proyek:
+   ```bat
+   composer install
+   copy .env.example .env
+   ```
+   Lalu atur `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, dan `TELEGRAM_BOT_TOKEN` di file `.env`.
+3. Generate key, migrasi, dan jalankan server lokal:
+   ```bat
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan serve
+   ```
+4. *(Opsional untuk tes Bot Telegram di lokal)* Buka terminal baru dan jalankan:
+   ```bat
+   ngrok http 8000
+   ```
+   Lalu daftarkan URL HTTPS dari ngrok dan jalankan scheduler lokal:
+   ```bat
+   php artisan telegram:set-webhook https://<url-ngrok-anda>
+   php artisan schedule:work
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Penggunaan Bot Telegram
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Mendaftar Sebagai Penerima Notifikasi
+1. Buka bot Telegram SPIRUTWIN dan kirim perintah `/start`.
+2. Buka aplikasi web, masuk ke menu **Data Petani**, lalu tugaskan akun Telegram tersebut ke kolam yang ingin dipantau.
+3. Uji pengiriman alert otomatis melalui menu **Sensor Simulator** dengan mengirim skenario bermasalah (misalnya *Suhu Tinggi* atau *pH Rendah*).
+
+### Daftar Perintah Bot
+- `/start` — mulai & mendaftar sebagai penerima notifikasi otomatis
+- `/status` — cek kondisi kolam yang ditugaskan saat ini
+- `/kolam <KODE>` — lihat detail kolam tertentu (contoh: `/kolam K01`)
+- `/peringatan` — lihat daftar semua peringatan yang sedang aktif
+- `/berhenti` — berhenti menerima notifikasi otomatis
+- `/help` — tampilkan bantuan daftar perintah
+
+> **Catatan Penting:** 1 token bot Telegram (`TELEGRAM_BOT_TOKEN`) hanya dapat terhubung ke **1 URL webhook aktif** pada satu waktu. Setelah webhook didaftarkan ke domain server deploy, jangan timpa ulang webhook dengan URL ngrok lokal agar balasan bot tetap mengarah ke server deploy.
